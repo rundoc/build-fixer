@@ -13,7 +13,7 @@ const colorizeLevel = (level: string) => {
 };
 
 const consoleFormat = winston.format.printf(({ level, message, timestamp, ...metadata }) => {
-  const ts = new Date(timestamp).toLocaleTimeString();
+  const ts = timestamp ? new Date(timestamp as string).toLocaleTimeString() : new Date().toLocaleTimeString();
   const meta = Object.keys(metadata).length ? JSON.stringify(metadata, null, 2) : '';
   return `${chalk.gray(ts)} ${colorizeLevel(level)} ${message} ${meta}`;
 });

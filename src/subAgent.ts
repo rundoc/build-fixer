@@ -3,7 +3,7 @@ import fs from 'fs-extra';
 import path from 'path';
 import { exec } from 'child_process';
 import { promisify } from 'util';
-import type { SubAgentConfig, AgentTask, ActionRequest, ActionResponse } from './types.js';
+import type { SubAgentConfig, ActionRequest, ActionResponse } from './types.js';
 import { logger } from './utils/logger.js';
 import axios from 'axios';
 
@@ -12,7 +12,6 @@ const execAsync = promisify(exec);
 export class SubAgent {
   private config: SubAgentConfig;
   private anthropic: Anthropic;
-  private taskCompleted = false;
 
   constructor(config: SubAgentConfig) {
     this.config = config;
@@ -48,8 +47,6 @@ export class SubAgent {
       this.config.task.status = 'failed';
       logger.error(`Agent ${this.config.agentId} encountered error:`, error);
     }
-    
-    this.taskCompleted = true;
   }
 
   private async analyzeTask(): Promise<string> {
@@ -85,7 +82,11 @@ export class SubAgent {
       }]
     });
     
-    return response.content[0].text;
+    const content = response.content[0];
+    if (content.type !== 'text') {
+      throw new Error('Unexpected response type from Claude');
+    }
+    return content.text;
   }
 
   private async generateSolution(analysis: string): Promise<any> {
@@ -117,7 +118,11 @@ export class SubAgent {
       }]
     });
     
-    return JSON.parse(response.content[0].text);
+    const content = response.content[0];
+    if (content.type !== 'text') {
+      throw new Error('Unexpected response type from Claude');
+    }
+    return JSON.parse(content.text);
   }
 
   private async applyFixes(solution: any): Promise<void> {

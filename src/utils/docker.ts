@@ -38,7 +38,7 @@ export class DockerUtils {
           return;
         }
 
-        this.docker.modem.followProgress(stream, (err: Error | null, output: any[]) => {
+        this.docker.modem.followProgress(stream, (err: Error | null, _output: any[]) => {
           if (err) {
             reject(err);
           } else {

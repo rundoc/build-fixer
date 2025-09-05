@@ -4,7 +4,6 @@ import chalk from 'chalk';
 import ora from 'ora';
 import { BuildFixer } from './BuildFixer.js';
 import { loadEnvFiles, validateRequiredVars } from './utils/env.js';
-import { logger } from './utils/logger.js';
 import type { BuildFailure } from './types.js';
 import fs from 'fs-extra';
 import path from 'path';

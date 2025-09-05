@@ -2,18 +2,15 @@ import Docker from 'dockerode';
 import chalk from 'chalk';
 import yaml from 'js-yaml';
 import fs from 'fs-extra';
-import { logger } from './utils/logger.js';
 import type { BuildFailure, EnvVars } from './types.js';
 
 export class BuildFixer {
   private docker: Docker;
   private envVars: EnvVars;
-  private verbose: boolean;
 
-  constructor(envVars: EnvVars, verbose = false) {
+  constructor(envVars: EnvVars, _verbose = false) {
     this.docker = new Docker();
     this.envVars = envVars;
-    this.verbose = verbose;
   }
 
   async startFix(buildFailure: BuildFailure): Promise<string> {

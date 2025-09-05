@@ -23,7 +23,7 @@ export class OversightAgent {
 
   private setupRoutes(): void {
     // Health check endpoint
-    this.app.get('/health', (req, res) => {
+    this.app.get('/health', (_req, res) => {
       res.json({ status: 'healthy', uptime: process.uptime() });
     });
 
@@ -45,12 +45,12 @@ export class OversightAgent {
     });
 
     // Get action history
-    this.app.get('/history', (req, res) => {
+    this.app.get('/history', (_req, res) => {
       res.json(this.actionHistory);
     });
 
     // Get current status
-    this.app.get('/status', (req, res) => {
+    this.app.get('/status', (_req, res) => {
       res.json({
         totalActions: this.actionHistory.length,
         recentActions: this.actionHistory.slice(-10)
@@ -89,7 +89,11 @@ export class OversightAgent {
     });
 
     try {
-      const result = JSON.parse(response.content[0].text);
+      const content = response.content[0];
+      if (content.type !== 'text') {
+        throw new Error('Unexpected response type from Claude');
+      }
+      const result = JSON.parse(content.text);
       
       // Additional safety checks
       if (request.action === 'execute_command') {

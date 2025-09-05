@@ -4,7 +4,6 @@ import { exec } from 'child_process';
 import { promisify } from 'util';
 import path from 'path';
 import fs from 'fs-extra';
-import chalk from 'chalk';
 import type { AgentTask, BuildFailure } from './types.js';
 import { SubAgent } from './subAgent.js';
 import { logger } from './utils/logger.js';
@@ -74,7 +73,11 @@ export class WorkspaceCoordinator {
       }]
     });
 
-    const result = JSON.parse(response.content[0].text);
+    const content = response.content[0];
+    if (content.type !== 'text') {
+      throw new Error('Unexpected response type from Claude');
+    }
+    const result = JSON.parse(content.text);
     
     return result.tasks.map((task: any) => ({
       id: task.id,
