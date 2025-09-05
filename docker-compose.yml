@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  oversight:
+    build: 
+      context: .
+      dockerfile: docker/Dockerfile.oversight
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./shared:/shared
+    networks:
+      - agent-network
+    ports:
+      - "8080:8080"
+    labels:
+      - "build-fixer=true"
+
+  agent-workspace:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.workspace
+    volumes:
+      - ./workspace:/workspace
+      - ./shared:/shared
+    networks:
+      - agent-network
+    labels:
+      - "build-fixer=true"
+    depends_on:
+      - oversight
+
+networks:
+  agent-network:
+    driver: bridge
